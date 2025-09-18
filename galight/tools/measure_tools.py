@@ -410,7 +410,7 @@ def measure_bkg(img, if_plot=False, nsigma=2, npixels=25):
     """
     print("Estimating the background light ... ... ...")
     from astropy.stats import SigmaClip
-    from photutils import Background2D, SExtractorBackground  
+    from photutils.background import Background2D, SExtractorBackground  
     bkg_estimator = SExtractorBackground()
     mask_1 = (np.isnan(img))
     mask_2 = (img==0)
@@ -578,14 +578,13 @@ def detect_obj(image, detect_tool = 'phot', exp_sz= 1.2, if_plot=False, auto_sor
     --------
         A list of photutils defined apeatures that cover the detected objects.
     """ 
-    from photutils import EllipticalAperture
+    from photutils.aperture import EllipticalAperture
     apertures = []
-    from photutils import detect_threshold
+    from photutils.segmentation import detect_threshold
     if detect_tool == 'phot':
         from astropy.stats import gaussian_fwhm_to_sigma
         from astropy.convolution import Gaussian2DKernel
-        from photutils import detect_sources,deblend_sources   
-        from photutils.segmentation import SourceCatalog 
+        from photutils.segmentation import detect_sources,deblend_sources,SourceCatalog 
         from astropy.convolution import convolve
         if version.parse(photutils.__version__) > version.parse("0.7"):
             threshold = detect_threshold(image, nsigma=nsigma, error = error)
@@ -779,7 +778,7 @@ def esti_bgkstd(image, nsigma=2, exp_sz= 1.5, npixels = 15, if_plot=False):
         ax2.tick_params(labelsize=15)
     return stdd
 
-def model_flux_cal(params_list, model_list = None, sersic_major_axis=None):
+def model_flux_cal(params_list, model_list = None):
     """
     Calculate the flux of a Sersic (i.e., itergral to infinite) which is same defination as Galfit.
     
@@ -801,7 +800,7 @@ def model_flux_cal(params_list, model_list = None, sersic_major_axis=None):
     flux = []
     for i, model in enumerate(model_list):
         if 'LINEAR' not in model_list[i]:
-            light = LightModel([model_list[i]], sersic_major_axis=sersic_major_axis)
+            light = LightModel([model_list[i]])
             flux.append(light.total_flux([params_list[i]])[0])
         else:
             flux.append(-99)

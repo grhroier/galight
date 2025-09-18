@@ -23,7 +23,7 @@ class FittingSpecify(object):
         - kwargs_params
         - imageModel 
     """    
-    def __init__(self, data_process_class, sersic_major_axis=True):
+    def __init__(self, data_process_class):
         self.data_process_class = data_process_class
         self.deltaPix = data_process_class.deltaPix
         self.numPix = len(self.data_process_class.target_stamp)
@@ -33,13 +33,6 @@ class FittingSpecify(object):
         self.header = copy.deepcopy(data_process_class.header)
         self.target_pos = copy.deepcopy(data_process_class.target_pos)
         self.segm_deblend = np.array(data_process_class.segm_deblend)
-        if sersic_major_axis is None:
-            if version.parse(lenstronomy.__version__) >= version.parse("1.9.0"):
-                from lenstronomy.Conf import config_loader
-                convention_conf = config_loader.conventions_conf()
-                self.sersic_major_axis = convention_conf['sersic_major_axis']  #If sersic_major_axis == None, the sersic_major_axis follows Lenstronomy.
-        else:
-            self.sersic_major_axis = sersic_major_axis
 
     def sepc_kwargs_data(self, supersampling_factor, point_source_supersampling_factor, psf_data = None, psf_error_map = None):
         import lenstronomy.Util.simulation_util as sim_util
@@ -82,7 +75,6 @@ class FittingSpecify(object):
             light_model_list = []
         self.point_source_list = point_source_list
         self.light_model_list = light_model_list
-        kwargs_model['sersic_major_axis'] = self.sersic_major_axis
         self.kwargs_model = kwargs_model
         
     def sepc_kwargs_constraints(self, fix_center_list = None):
@@ -222,7 +214,7 @@ class FittingSpecify(object):
         self.center_pix_pos = center_pix_pos
         self.kwargs_params = kwargs_params
         
-    def sepc_imageModel(self, sersic_major_axis):
+    def sepc_imageModel(self):
         from lenstronomy.Data.imaging_data import ImageData
         from lenstronomy.Data.psf import PSF
         data_class = ImageData(**self.kwargs_data)
@@ -232,12 +224,7 @@ class FittingSpecify(object):
         psf_class = PSF(**self.kwargs_psf) 
         
         from lenstronomy.LightModel.light_model import LightModel
-        try:
-            lightModel = LightModel(light_model_list=self.light_model_list, sersic_major_axis=sersic_major_axis)  # By this setting: fit_sepc.lightModel.func_list[1]._sersic_major_axis
-        except:
-            lightModel = LightModel(light_model_list=self.light_model_list)
-            if version.parse(lenstronomy.__version__) >= version.parse("1.9.0"):
-                warnings.warn("\nWarning: The current Lenstronomy Version doesn't not allow for sersic_major_axis=True. Please update you Lenstrnomy version or change you Lenstronomy configure file.")
+        lightModel = LightModel(light_model_list=self.light_model_list)
         self.data_class = data_class
         self.psf_class = psf_class
         self.lightModel = lightModel
@@ -286,7 +273,7 @@ class FittingSpecify(object):
             del self.kwargs_constraints['num_point_source_list']
             del self.kwargs_model['point_source_model_list']
             
-        self.sepc_imageModel(sersic_major_axis = self.sersic_major_axis)
+        self.sepc_imageModel()
         print("The settings for the fitting is done. Ready to pass to FittingProcess. \n  However, please make updates manullay if needed.")
     
     def build_fitting_seq(self):

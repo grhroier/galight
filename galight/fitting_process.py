@@ -43,7 +43,6 @@ class FittingProcess(object):
         self.savename = savename
         self.zp = fitting_specify_class.zp
         self.fitting_level = fitting_level
-        self.sersic_major_axis = fitting_specify_class.sersic_major_axis
         
     def fitting_kwargs(self, algorithm_list = ['PSO', 'MCMC'], setting_list = [None, None], threadCount=1):
         """
@@ -424,7 +423,7 @@ class FittingProcess(object):
         """
         if 'lens_light_model_list' in self.fitting_specify_class.kwargs_model.keys():
             self.final_result_galaxy = copy.deepcopy(self.source_result)
-            flux_sersic_model = model_flux_cal(self.final_result_galaxy, sersic_major_axis=self.sersic_major_axis, 
+            flux_sersic_model = model_flux_cal(self.final_result_galaxy, 
                                                model_list = self.fitting_specify_class.kwargs_model['lens_light_model_list'])
             for i in range(len(self.final_result_galaxy)):
                 source = self.final_result_galaxy[i]
@@ -603,7 +602,6 @@ class FittingProcess(object):
             self.cal_astrometry()
         except:
             pass
-        save_pickle['sersic_major_axis'] = self.sersic_major_axis
         save_pickle['segm_deblend'] = self.fitting_specify_class.segm_deblend
         save_pickle['apertures'] = self.fitting_specify_class.data_process_class.apertures
         save_pickle['zp'] = self.zp
